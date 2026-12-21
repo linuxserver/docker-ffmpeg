@@ -58,6 +58,7 @@ ENV \
   VPX=1.17.0 \
   VULKANSDK=vulkan-sdk-1.4.370.0 \
   VVENC=1.14.0 \
+  WAYLAND=1.26.0 \
   WEBP=1.6.0 \
   X265=4.2 \
   XVID=1.3.7 \
@@ -83,6 +84,7 @@ RUN \
     gcc \
     git \
     gperf \
+    graphviz \
     help2man \
     i965-va-driver-shaders \
     libasound2-dev \
@@ -119,6 +121,7 @@ RUN \
     llvm-21-dev \
     llvm-spirv-21 \
     make \
+    mdbook \
     nasm \
     ocl-icd-opencl-dev \
     perl \
@@ -126,6 +129,8 @@ RUN \
     python3-venv \
     x11proto-gl-dev \
     x11proto-xext-dev \
+    xmlto \
+    xsltproc \
     xxd \
     yasm \
     zlib1g-dev && \
@@ -431,6 +436,25 @@ RUN \
     -DCMAKE_INSTALL_PREFIX=/usr/local \
     .. && \
   ninja install
+RUN \
+  echo "**** grabbing wayland ****" && \
+  mkdir -p /tmp/wayland && \
+  git clone \
+    --branch ${WAYLAND} \
+    --depth 1 https://gitlab.freedesktop.org/wayland/wayland.git \
+    /tmp/wayland
+RUN \
+  echo "**** compiling wayland ****" && \
+  cd /tmp/wayland && \
+  meson setup \
+    --prefix=/usr --libdir=/usr/local/lib \
+    build && \
+  ninja -C build/ install && \
+  strip -d \
+    /usr/local/lib/libwayland-client.so \
+    /usr/local/lib/libwayland-cursor.so \
+    /usr/local/lib/libwayland-egl.so \
+    /usr/local/lib/libwayland-server.so
 RUN \
   echo "**** grabbing mesa ****" && \
   mkdir -p /tmp/mesa && \
@@ -1095,7 +1119,6 @@ RUN \
     libmpg123-0t64 \
     libpciaccess0 \
     libv4l-0t64 \
-    libwayland-client0 \
     libx11-6 \
     libx11-xcb1 \
     libxcb-dri2-0 \
