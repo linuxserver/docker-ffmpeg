@@ -969,9 +969,13 @@ RUN \
     https://ffmpeg.org/releases/ffmpeg-${FFMPEG}.tar.bz2 | \
     tar -jx --strip-components=1 -C /tmp/ffmpeg
 
+# Apply patch for vulkan-headers 1.4.370: https://github.com/FFmpeg/FFmpeg/commit/8538c65284488a4d6fb16e1a2f1624269b98e7bc
+COPY /patches/8538c65-hwcontext_vulkan.patch /tmp/ffmpeg/
+
 RUN \
   echo "**** compiling ffmpeg ****" && \
   cd /tmp/ffmpeg && \
+  patch -p1 < 8538c65-hwcontext_vulkan.patch && \
   ./configure \
     --disable-debug \
     --disable-doc \
