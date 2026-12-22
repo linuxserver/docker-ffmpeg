@@ -15,49 +15,50 @@ ENV \
 
 # versions
 ENV \
-  AOM=v3.15.2 \
+  AOM=v3.15.3 \
   FDKAAC=3.0.0 \
-  FFMPEG_HARD=9.0.2 \
+  FFMPEG_HARD=9.1 \
   FONTCONFIG=2.16.0 \
-  FREETYPE=2.14.3 \
-  FRIBIDI=1.0.17 \
+  FREETYPE=2.15.0 \
+  FRIBIDI=1.0.18 \
   GMMLIB=22.10.2 \
-  HARFBUZZ=14.6.0 \
+  HARFBUZZ=15.2.0 \
   IHD=26.3.5 \
   KVAZAAR=2.3.2 \
-  LAME=4.0 \
+  LAME=4.1 \
   LIBASS=0.17.5 \
-  LIBDAV1D=1.5.4 \
+  LIBDAV1D=1.5.5 \
   LIBDOVI=2.3.4 \
   LIBDRM=2.4.134 \
-  LIBGL=1.7.0 \
+  LIBGL=1.7.1 \
   LIBLC3=1.1.3 \
   LIBMFX=22.5.4 \
-  LIBPLACEBO=7.360.1 \
+  LIBPLACEBO=7.387.0 \
   LIBPNG=1.6.59 \
   LIBVA=2.24.1 \
   LIBVDPAU=1.5 \
   LIBVIDSTAB=1.1.2 \
   LIBVMAF=3.2.1 \
   LIBVPL=2.17.0 \
-  MESA=26.2.4 \
+  MESA=26.3.2 \
   NVCODEC=n13.1.15.0 \
   OGG=1.3.6 \
   OPENCOREAMR=0.1.6 \
   OPENJPEG=2.5.4 \
   OPUS=1.6.1 \
   RAV1E=0.8.1 \
-  RIST=0.2.20 \
-  SHADERC=v2026.4 \
+  RIST=0.2.21 \
+  SHADERC=v2026.5 \
   SOXR=0.1.3 \
   SRT=1.5.7 \
-  SVTAV1=4.2.0 \
+  SVTAV1=4.3.0 \
   THEORA=1.2.0 \
   VORBIS=1.3.7 \
   VPLGPURT=26.3.5 \
   VPX=1.17.0 \
-  VULKANSDK=vulkan-sdk-1.4.363.0 \
+  VULKANSDK=vulkan-sdk-1.4.370.0 \
   VVENC=1.14.0 \
+  WAYLAND=1.26.0 \
   WEBP=1.6.0 \
   X265=4.2 \
   XVID=1.3.7 \
@@ -83,6 +84,7 @@ RUN \
     gcc \
     git \
     gperf \
+    graphviz \
     help2man \
     i965-va-driver-shaders \
     libasound2-dev \
@@ -119,6 +121,7 @@ RUN \
     llvm-21-dev \
     llvm-spirv-21 \
     make \
+    mdbook \
     nasm \
     ocl-icd-opencl-dev \
     perl \
@@ -126,6 +129,8 @@ RUN \
     python3-venv \
     x11proto-gl-dev \
     x11proto-xext-dev \
+    xmlto \
+    xsltproc \
     xxd \
     yasm \
     zlib1g-dev && \
@@ -431,6 +436,25 @@ RUN \
     -DCMAKE_INSTALL_PREFIX=/usr/local \
     .. && \
   ninja install
+RUN \
+  echo "**** grabbing wayland ****" && \
+  mkdir -p /tmp/wayland && \
+  git clone \
+    --branch ${WAYLAND} \
+    --depth 1 https://gitlab.freedesktop.org/wayland/wayland.git \
+    /tmp/wayland
+RUN \
+  echo "**** compiling wayland ****" && \
+  cd /tmp/wayland && \
+  meson setup \
+    --prefix=/usr --libdir=/usr/local/lib \
+    build && \
+  ninja -C build/ install && \
+  strip -d \
+    /usr/local/lib/libwayland-client.so \
+    /usr/local/lib/libwayland-cursor.so \
+    /usr/local/lib/libwayland-egl.so \
+    /usr/local/lib/libwayland-server.so
 RUN \
   echo "**** grabbing mesa ****" && \
   mkdir -p /tmp/mesa && \
@@ -945,9 +969,13 @@ RUN \
     https://ffmpeg.org/releases/ffmpeg-${FFMPEG}.tar.bz2 | \
     tar -jx --strip-components=1 -C /tmp/ffmpeg
 
+# Apply patch for vulkan-headers 1.4.370: https://github.com/FFmpeg/FFmpeg/commit/8538c65284488a4d6fb16e1a2f1624269b98e7bc
+COPY /patches/8538c65-hwcontext_vulkan.patch /tmp/ffmpeg/
+
 RUN \
   echo "**** compiling ffmpeg ****" && \
   cd /tmp/ffmpeg && \
+  patch -p1 < 8538c65-hwcontext_vulkan.patch && \
   ./configure \
     --disable-debug \
     --disable-doc \
@@ -1095,7 +1123,6 @@ RUN \
     libmpg123-0t64 \
     libpciaccess0 \
     libv4l-0t64 \
-    libwayland-client0 \
     libx11-6 \
     libx11-xcb1 \
     libxcb-dri2-0 \
