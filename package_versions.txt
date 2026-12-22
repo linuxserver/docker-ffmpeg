@@ -146,7 +146,6 @@ libunistring5                  1.3-2build1                           deb
 libuuid1                       2.41.3-3ubuntu2.4                     deb          
 libv4l-0t64                    1.32.0-2ubuntu1                       deb          
 libv4lconvert0t64              1.32.0-2ubuntu1                       deb          
-libwayland-client0             1.24.0-2                              deb          
 libx11-6                       2:1.8.13-1ubuntu0.1                   deb          
 libx11-data                    2:1.8.13-1ubuntu0.1                   deb          
 libx11-xcb1                    2:1.8.13-1ubuntu0.1                   deb          
